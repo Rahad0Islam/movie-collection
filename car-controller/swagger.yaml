@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Car Controller API
+  version: 1.0.0
+  description: |
+    A minimal API to store and retrieve cars by ID.
+    - **PUT** `/car/{id}` creates or updates a car (fields: make, model, owner)
+    - **GET** `/car/{id}` returns the stored car
+servers:
+  - url: http://localhost:10010
+    description: Local server
+tags:
+  - name: Cars
+    description: Car repository operations
+paths:
+  /car/{id}:
+    get:
+      tags: [Cars]
+      summary: Get a car by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Car ID
+      responses:
+        '200':
+          description: Car found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Car'
+              examples:
+                example:
+                  value:
+                    id: "123"
+                    make: "Toyota"
+                    model: "Corolla"
+                    owner: "Rahad"
+        '404':
+          description: Car not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                notFound:
+                  value:
+                    message: "No car found with id 999"
+    put:
+      tags: [Cars]
+      summary: Create or update a car by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Car ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CarInput'
+            examples:
+              create:
+                summary: Create car input
+                value:
+                  make: "Toyota"
+                  model: "Corolla"
+                  owner: "Rahad"
+      responses:
+        '201':
+          description: Car created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PutResponse'
+              examples:
+                created:
+                  value:
+                    message: "created"
+                    car:
+                      id: "123"
+                      make: "Toyota"
+                      model: "Corolla"
+                      owner: "Rahad"
+        '200':
+          description: Car updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PutResponse'
+              examples:
+                updated:
+                  value:
+                    message: "updated"
+                    car:
+                      id: "123"
+                      make: "Toyota"
+                      model: "Corolla"
+                      owner: "Rahad"
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              examples:
+                bad:
+                  value:
+                    message: "Fields required: make, model, owner"
+components:
+  schemas:
+    Car:
+      type: object
+      required: [id, make, model, owner]
+      properties:
+        id:
+          type: string
+        make:
+          type: string
+        model:
+          type: string
+        owner:
+          type: string
+    CarInput:
+      type: object
+      required: [make, model, owner]
+      properties:
+        make:
+          type: string
+        model:
+          type: string
+        owner:
+          type: string
+    PutResponse:
+      type: object
+      required: [message, car]
+      properties:
+        message:
+          type: string
+          enum: [created, updated]
+        car:
+          $ref: '#/components/schemas/Car'
+    Error:
+      type: object
+      required: [message]
+      properties:
+        message:
+          type: string

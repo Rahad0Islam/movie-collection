@@ -1,0 +1,173 @@
+swagger: "2.0"
+info:
+  version: "1.0.0"
+  title: Movie Collection API
+  description: API for managing a collection of movies
+
+host: localhost:10010
+basePath: /
+schemes:
+  - http
+
+consumes:
+  - application/json
+produces:
+  - application/json
+
+paths:
+  /movie:
+    x-swagger-router-controller: movie
+
+    get:
+      description: Get all movies
+      operationId: getAll
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/GetMoviesListResponse"
+        default:
+          description: Error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    post:
+      description: Add a new movie
+      operationId: save
+      parameters:
+        - name: movie
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/Movie"
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/GeneralResponse"
+        default:
+          description: Error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+  /movie/{id}:
+    x-swagger-router-controller: movie
+
+    get:
+      description: Get a single movie by ID
+      operationId: getOne
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/GetMovieResponse"
+        default:
+          description: Error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    put:
+      description: Update a movie by ID
+      operationId: update
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+        - name: movie
+          in: body
+          required: true
+          schema:
+            $ref: "#/definitions/Movie"
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/GeneralResponse"
+        default:
+          description: Error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+    delete:
+      description: Delete a movie by ID
+      operationId: delMovie
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+      responses:
+        "200":
+          description: Success
+          schema:
+            $ref: "#/definitions/GeneralResponse"
+        default:
+          description: Error
+          schema:
+            $ref: "#/definitions/ErrorResponse"
+
+definitions:
+  Movie:
+    type: object
+    properties:
+      title:
+        type: string
+      year:
+        type: number
+    required:
+      - title
+      - year
+
+  GetMoviesListResponse:
+    required:
+      - movies
+    properties:
+      movies:
+        type: array
+        items:
+          type: object
+          properties:
+            id:
+              type: string
+            title:
+              type: string
+            year:
+              type: number
+
+  GetMovieResponse:
+    required:
+      - id
+      - title
+      - year
+    properties:
+      id:
+        type: string
+      title:
+        type: string
+      year:
+        type: number
+
+  GeneralResponse:
+    type: object
+    properties:
+      success:
+        type: number
+        description: 1 if successful
+      description:
+        type: string
+    required:
+      - success
+      - description
+
+  ErrorResponse:
+    type: object
+    properties:
+      message:
+        type: string
+

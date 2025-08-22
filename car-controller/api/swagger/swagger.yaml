@@ -1,0 +1,87 @@
+swagger: "2.0"
+info:
+  version: 1.0.0
+  title: Car Controller API
+  description: >
+    A minimal API to store and retrieve cars by ID.
+host: localhost:10010
+basePath: /
+schemes:
+  - http
+paths:
+  /car/{id}:
+    get:
+      tags: [Cars]
+      summary: Get a car by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+          description: Car ID
+      responses:
+        200:
+          description: Car found
+          schema:
+            $ref: '#/definitions/Car'
+        404:
+          description: Car not found
+          schema:
+            $ref: '#/definitions/Error'
+    put:
+      tags: [Cars]
+      summary: Create or update a car by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          type: string
+        - in: body
+          name: car
+          required: true
+          schema:
+            $ref: '#/definitions/CarInput'
+      responses:
+        200:
+          description: Car updated
+          schema:
+            $ref: '#/definitions/PutResponse'
+        201:
+          description: Car created
+          schema:
+            $ref: '#/definitions/PutResponse'
+        400:
+          description: Invalid input
+          schema:
+            $ref: '#/definitions/Error'
+definitions:
+  Car:
+    type: object
+    required: [id, make, model, owner]
+    properties:
+      id: { type: string }
+      make: { type: string }
+      model: { type: string }
+      owner: { type: string }
+  CarInput:
+    type: object
+    required: [make, model, owner]
+    properties:
+      make: { type: string }
+      model: { type: string }
+      owner: { type: string }
+  PutResponse:
+    type: object
+    required: [message, car]
+    properties:
+      message:
+        type: string
+        enum: [created, updated]
+      car:
+        $ref: '#/definitions/Car'
+  Error:
+    type: object
+    required: [message]
+    properties:
+      message: { type: string }
+
